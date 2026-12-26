@@ -1,0 +1,8 @@
+Tencent HY is licensed under the Tencent HY Community License Agreement, Copyright © 2025 Tencent. All Rights Reserved. The trademark rights of “Tencent HY” are owned by Tencent or its affiliate.
+
+伴译是为本机用户制作的个人本地工具。腾讯与本程序无关联，未提供、赞助或背书本程序。Telegram 未提供或背书本程序。
+The local reader is a personal tool. It is not provided, affiliated with, sponsored or endorsed by Tencent or Telegram.
+The unmodified Tencent HY-MT1.5-1.8B Q6_K model and its output are subject to License.txt including sections 5(a), 5(b), and 5(c), the Acceptable Use Policy and territorial limitations.
+Model source https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF
+Revision 265b2e615a7dc9b06c435dc878829ad99a512ba2
+SHA-256 c3819200ab9a79cb29b9a05ce8920e2eb01ae7ce520094fc5b57356494f3c641

@@ -1,0 +1,74 @@
+﻿0.00s  PASS Web origin restrictions
+0.01s  PASS Long post / UTF-8 split integrity
+0.02s  PASS CNY peak boundaries, weekends and China public holidays
+0.02s  PASS Both price bands, both models, free local mode
+0.02s  PASS Cache accounting and missing-cache fallback
+0.04s  PASS Skip common verification codes and secret-like text
+0.04s  PASS Clean install is local-only
+0.07s  PASS Account balance is separate from translation cost
+0.23s  PASS API contract and concurrent duplicate suppression
+0.23s  PASS Per-response CNY cost, tokens and released reservation
+0.25s  PASS DPAPI round-trip and usage survives restart
+0.26s  PASS No plaintext API key, message or translation written to disk
+0.30s  PASS Provider switch invalidates old results and changes model rate
+0.31s  PASS Session-only key is not persisted
+0.31s  PASS Beijing day rollover, launch and lifetime totals
+0.31s  PASS Over-budget call blocked before send
+0.32s  PASS Overlapping budget holds and idempotent settlement
+0.35s  PASS Rejected 401 is neither billed nor auto-retried
+0.39s  PASS Rejected 402 is neither billed nor auto-retried
+0.43s  PASS Rejected 429 is neither billed nor auto-retried
+0.46s  PASS Truncated response with usage is still counted
+0.82s  PASS Already sent requests still account for late usage
+1.56s  PASS Missing usage and timeouts flagged, no fabricated charge
+1.57s  PASS Forget saved key and return to local
+1.57s  PASS Damaged ledger blocks paid requests
+2.13s  PASS Settings require explicit consent
+2.13s  PASS Balance button works without a translated message
+2.24s  PASS Opt-in paid trial uses a fixed synthetic sentence, without enabling chat
+2.37s  PASS Native settings save, consent, daily limit and provider
+3.10s  sample view initialized
+11.74s  PASS WebView sample + injection 
+17.63s  PASS Four translated messages, original Chinese skipped
+17.85s  sample active: 本页已译 4 条 | HY-MT1.5 · GPU 加速
+18.72s  PASS Mock DeepSeek result displayed in the original bubble
+18.72s  PASS Live toolbar displays the model and updated estimated spend
+19.51s  PASS Minimized window suspends new paid requests
+20.56s  PASS Restore translates only the new message and retains prior results
+21.82s  PASS Paid mode ignores off-screen and secret-like messages
+22.13s  PASS Switch to Pro replaces cached Flash translations
+22.47s  PASS Return to the real local model after cloud simulation
+22.47s  PASS Simplified Chinese translation output
+22.47s  PASS Source text is unchanged
+22.80s  PASS Automatic translation of new messages
+23.02s  PASS Edited message replaced
+23.12s  PASS Recycled bubble clears old output
+23.24s  PASS No translation of links, metadata, quotes, spoilers, code, or draft
+23.34s  PASS Large translation font
+23.35s  PASS Pause removes all translations
+23.35s  PASS Pause releases model
+26.75s  PASS Resume rescans chat
+27.18s  PASS Scroll to older history
+27.18s  PASS Scroll to latest
+27.50s  PASS Web A structure and delayed results
+28.50s  PASS No stale translation across chat switch
+29.67s  PASS Long message translated through final number
+29.89s  PASS Offline input translation and mixed metadata
+30.11s  PASS Time zone shown verbatim even when the model localizes it
+30.33s  PASS Email address and username preservation or warning
+30.68s  PASS Compact toolbar
+31.64s  PASS Web k styles loaded for synthetic chat
+32.07s  PASS Web k styled chat translated
+32.39s  PASS Web k styled translations visibly rendered
+32.40s  PASS Web k no text/time overlap (0)
+32.53s  PASS Web a styles loaded for synthetic chat
+32.65s  PASS Web a styled chat translated
+32.97s  PASS Web a styled translations visibly rendered
+32.97s  PASS Web a no text/time overlap (0)
+35.00s  PASS Official Web k loaded + reader installed. 
+37.16s  PASS Web k public login page rendered
+37.16s  PASS Web k login fields ignored
+40.63s  PASS Official Web a loaded + reader installed. 
+40.63s  PASS Web a public login page rendered
+40.63s  PASS Web a login fields ignored
+40.63s  SUCCESS

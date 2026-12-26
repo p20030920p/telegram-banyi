@@ -1,0 +1,156 @@
+<Window x:Class="Banyi.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="伴译  ·  Telegram 双语阅读" Icon="Assets/Banyi.ico" Width="1140" Height="820"
+    MinWidth="700" MinHeight="505" Background="{DynamicResource Pane}"
+    WindowStartupLocation="CenterScreen" UseLayoutRounding="True" SnapsToDevicePixels="True"
+    Foreground="{DynamicResource Ink}" FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="13"
+    TextOptions.TextFormattingMode="Display" Loaded="LoadedWindow" Closed="ClosedWindow"
+    SizeChanged="Sized" PreviewKeyDown="KeyPressed">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Pane" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Ink" Color="#1C2C42"/>
+    <SolidColorBrush x:Key="Soft" Color="#65758A"/>
+    <SolidColorBrush x:Key="Edge" Color="#DFE6ED"/>
+    <SolidColorBrush x:Key="Hover" Color="#F0F5FA"/>
+    <SolidColorBrush x:Key="Active" Color="#147CCC"/>
+    <SolidColorBrush x:Key="Pale" Color="#E9F5FF"/>
+    <SolidColorBrush x:Key="Positive" Color="#129878"/>
+    <SolidColorBrush x:Key="Warning" Color="#D27621"/>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Padding" Value="11,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="frame" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent"
+              Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="frame" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="frame" Property="BorderBrush" Value="{DynamicResource Active}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="frame" Property="Opacity" Value="0.68"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="frame" Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="switch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="outline" BorderThickness="1" CornerRadius="7" BorderBrush="Transparent" Padding="4,6" Background="Transparent">
+              <DockPanel LastChildFill="True">
+                <Border x:Name="track" DockPanel.Dock="Right" Background="#A4AFBA" Width="38" Height="22" CornerRadius="11" Margin="9,0,0,0">
+                  <Ellipse x:Name="thumb" Width="16" Height="16" Margin="3,0" Fill="White" HorizontalAlignment="Left"/>
+                </Border>
+                <ContentPresenter VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="{DynamicResource Active}"/>
+                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="outline" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="outline" Property="BorderBrush" Value="{DynamicResource Active}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="IconStroke" TargetType="Path">
+      <Setter Property="Stroke" Value="{DynamicResource Soft}"/>
+      <Setter Property="StrokeThickness" Value="1.65"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/>
+      <Setter Property="StrokeLineJoin" Value="Round"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="59"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Edge}" Background="{DynamicResource Pane}">
+      <Grid Margin="18,0,12,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Image Source="Assets/mark.png" Width="33" Height="33" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="伴译" FontWeight="Bold" FontSize="17" Margin="8,0,0,0" VerticalAlignment="Center"/>
+          <Rectangle Width="1" Height="21" Fill="{DynamicResource Edge}" Margin="19,0"/>
+          <StackPanel x:Name="Languages" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,17,0">
+          <TextBlock VerticalAlignment="Center" FontSize="13.5" Text="自动识别"/>
+          <Path Margin="11,0,12,0" Style="{StaticResource IconStroke}" Data="M 1 5.5 L 14 5.5 M 9 1 L 14 5.5 L 9 10"/>
+          <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" FontSize="13.5" Text="简体中文"/>
+          </StackPanel>
+          <Button x:Name="EngineButton" Click="OpenEngine" Background="{DynamicResource Pale}" Foreground="{DynamicResource Active}" Padding="11,0" Height="33" AutomationProperties.Name="引擎与费用">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock x:Name="EngineLabel" Text="引擎与费用" FontSize="13" VerticalAlignment="Center" FontWeight="SemiBold"/>
+              <Path Style="{StaticResource IconStroke}" Stroke="{DynamicResource Active}" Data="M1,1 L5,5 L9,1" Margin="9,0,0,0"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel x:Name="StateBox" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0">
+          <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource Positive}"/>
+          <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="{DynamicResource Soft}" Margin="7,0,0,0" FontSize="12.5" Text="本机翻译"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Grid.Column="2" VerticalAlignment="Center">
+          <CheckBox x:Name="OnSwitch" Style="{StaticResource switch}" Click="ChangePreferences" IsChecked="True"
+            FontWeight="Medium" Content="自动翻译" ToolTip="开关双语显示（Ctrl+Shift+T）"/>
+          <Rectangle Width="1" Height="21" Fill="{DynamicResource Edge}" Margin="14,0"/>
+          <Button x:Name="SampleButton" Background="{DynamicResource Pale}" Foreground="{DynamicResource Active}" Click="ToggleSample" Padding="12,0" Margin="0,0,8,0">
+            <StackPanel Orientation="Horizontal">
+              <Path x:Name="SampleSymbol" Style="{StaticResource IconStroke}" Stroke="{DynamicResource Active}" StrokeThickness="1.4" Data="M1 3Q1 1 3 1H14Q16 1 16 3V10Q16 12 14 12H8L4 15V12H3Q1 12 1 10Z M5 5H12 M5 8H9" Margin="0,0,8,0"/>
+              <TextBlock x:Name="SampleText" VerticalAlignment="Center" Text="本地试译" FontWeight="Medium"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="Refresh" Click="Reload" ToolTip="刷新页面（F5）" Width="36" Padding="0" AutomationProperties.Name="刷新页面">
+            <Path Style="{StaticResource IconStroke}" Data="M 16 7 A 7.5 7.5 0 1 0 16 12 M 16 2 L 16 7 L 11 7"/>
+          </Button>
+          <Button x:Name="Options" Click="ShowOptions" ToolTip="设置与帮助" Width="36" Padding="0" AutomationProperties.Name="设置与帮助">
+            <Path Style="{StaticResource IconStroke}" Data="M 1 4 L 4 4 M 8 4 L 17 4 M 1 14 L 10 14 M 14 14 L 17 14 M 4 4 A 2 2 0 1 0 8 4 A 2 2 0 1 0 4 4 M 10 14 A 2 2 0 1 0 14 14 A 2 2 0 1 0 10 14"/>
+          </Button>
+        </StackPanel>
+        <Popup x:Name="SettingsPopup" Placement="Bottom" PlacementTarget="{Binding ElementName=Options}" HorizontalOffset="-276"
+          VerticalOffset="4" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+          <Border Width="310" Margin="9,3,9,12" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="14" Background="{DynamicResource Pane}" Padding="13,14">
+            <Border.Effect><DropShadowEffect ShadowDepth="2" BlurRadius="14" Color="#1F3444" Opacity="0.18"/></Border.Effect>
+            <StackPanel>
+              <TextBlock FontWeight="Bold" FontSize="15" Text="翻译设置" Margin="7,2,7,8" Foreground="{DynamicResource Ink}"/>
+              <Button Content="引擎与费用  ·  DeepSeek" HorizontalContentAlignment="Left" Click="OpenEngine" Padding="7,0" Foreground="{DynamicResource Active}"/>
+              <CheckBox x:Name="Large" Style="{StaticResource switch}" Click="ChangePreferences" Margin="2,0" Content="放大中文译文"/>
+              <Button x:Name="RetryLabel" Content="重新翻译当前页面" HorizontalContentAlignment="Left" Click="RetryAll" Padding="7,0"/>
+              <Button x:Name="ChangeVersion" Content="切换到 Telegram Web A" HorizontalContentAlignment="Left" Click="SwitchVersion" Padding="7,0"/>
+              <Button Content="使用说明与隐私" HorizontalContentAlignment="Left" Click="ShowHelp" Padding="7,0"/>
+              <Rectangle Height="1" Fill="{DynamicResource Edge}" Margin="7,9"/>
+              <TextBlock x:Name="AddressInfo" Text="web.telegram.org/k/" Foreground="{DynamicResource Soft}" FontFamily="Segoe UI" Margin="7,2" FontSize="13"/>
+              <TextBlock x:Name="DeviceInfo" Text="本机翻译 · HY-MT1.5" Foreground="{DynamicResource Soft}" FontSize="12" Margin="7,3"/>
+            </StackPanel>
+          </Border>
+        </Popup>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1">
+      <StackPanel x:Name="Notice" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
+        <Image Source="Assets/mark.png" Width="62" Height="62" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,0,18"/>
+        <TextBlock x:Name="NoticeTitle" Text="正在打开 Telegram" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,11"/>
+        <TextBlock x:Name="NoticeBody" Text="连接 web.telegram.org…" TextWrapping="Wrap" TextAlignment="Center" LineHeight="24" Foreground="{DynamicResource Soft}" Margin="0,0,0,18"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Button x:Name="RetryNavigation" Visibility="Collapsed" Content="重新连接" Click="Reload" Background="{DynamicResource Pale}" Foreground="{DynamicResource Active}" Padding="18,0"/>
+          <Button x:Name="TryLocal" Visibility="Collapsed" Content="先试译几句" Click="ToggleSample" Margin="10,0,0,0"/>
+        </StackPanel>
+      </StackPanel>
+      <Grid x:Name="BrowserHost"/>
+    </Grid>
+  </Grid>
+</Window>

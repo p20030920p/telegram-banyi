@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="伴译" Manufacturer="Banyi" Version="$(var.AppVersion)"
+           Language="2052" Codepage="936" InstallerVersion="500" Scope="perUser" Compressed="yes"
+           UpgradeCode="D50886AE-E87A-496B-91AD-9982C5527686">
+    <SummaryInformation Codepage="936" Description="伴译 · Telegram 双语阅读" Manufacturer="Banyi" />
+    <MajorUpgrade DowngradeErrorMessage="已安装较新版本的伴译。请使用现有版本，或先在 Windows 设置中卸载它。" />
+    <Launch Condition="Installed OR (VersionNT64 AND VersionNT &gt;= 603)" Message="伴译需要 64 位 Windows 10 或 11。" />
+    <Media Id="1" Cabinet="application.cab" EmbedCab="yes" CompressionLevel="mszip" />
+    <Media Id="2" Cabinet="model.cab" EmbedCab="yes" CompressionLevel="none" />
+    <Icon Id="BanyiIcon.ico" SourceFile="$(var.WorkRoot)\源码\app\Assets\Banyi.ico" />
+    <Property Id="ARPPRODUCTICON" Value="BanyiIcon.ico" />
+    <Property Id="ARPCONTACT" Value="p20030920p" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/p20030920p/telegram-banyi" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/p20030920p/telegram-banyi/releases/latest" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="从桌面或开始菜单打开「伴译」。默认使用本机翻译，可在窗口上方选择 DeepSeek。" />
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.BuildRoot)\Terms.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.BuildRoot)\Banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.BuildRoot)\Dialog.bmp" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="BanyiPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Banyi">
+          <Directory Id="RuntimeFolder" Name="runtime">
+            <Directory Id="EngineFolder" Name="engine" />
+            <Directory Id="ModelFolder" Name="models" />
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Component Id="BanyiLaunchers" Directory="INSTALLFOLDER" Guid="1F18C3D1-9203-43C4-A986-595400741EFF">
+      <Shortcut Id="StartBanyi" Directory="ProgramMenuFolder" Name="伴译"
+                Description="在 Telegram 聊天气泡下方自动显示简体中文"
+                Target="[INSTALLFOLDER]伴译.exe" WorkingDirectory="INSTALLFOLDER" Icon="BanyiIcon.ico" />
+      <Shortcut Id="DesktopBanyi" Directory="DesktopFolder" Name="伴译"
+                Description="在 Telegram 聊天气泡下方自动显示简体中文"
+                Target="[INSTALLFOLDER]伴译.exe" WorkingDirectory="INSTALLFOLDER" Icon="BanyiIcon.ico" />
+      <RemoveFolder Id="RemoveEngine" Directory="EngineFolder" On="uninstall" />
+      <RemoveFolder Id="RemoveModels" Directory="ModelFolder" On="uninstall" />
+      <RemoveFolder Id="RemoveRuntime" Directory="RuntimeFolder" On="uninstall" />
+      <RemoveFolder Id="RemoveApp" Directory="INSTALLFOLDER" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Banyi\Installer" Name="Installed" Type="string" Value="[ProductVersion]" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="App" Title="伴译" Level="1">
+      <ComponentRef Id="BanyiLaunchers" />
+      <ComponentGroupRef Id="BanyiPayload" />
+    </Feature>
+  </Package>
+</Wix>

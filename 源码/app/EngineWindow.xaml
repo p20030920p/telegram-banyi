@@ -1,0 +1,183 @@
+<Window x:Class="Banyi.EngineWindow" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="伴译  ·  引擎与费用" Icon="Assets/Banyi.ico" WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+    ShowInTaskbar="False" Width="658" Height="708" MinWidth="585" MinHeight="436"
+    Background="{DynamicResource Pane}" Foreground="{DynamicResource Ink}" FontFamily="Microsoft YaHei UI, Segoe UI"
+    FontSize="13" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource Pale}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Active}"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Padding" Value="13,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="face" CornerRadius="8" BorderThickness="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderBrush="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="Opacity" Value="0.78"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="face" Property="Opacity" Value="0.57"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="{DynamicResource Active}"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="face" Property="Opacity" Value="0.38"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="RadioButton" x:Key="plan">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="72"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="card" CornerRadius="11" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Background="{DynamicResource Pane}" Padding="13,0">
+              <Grid>
+                <ContentPresenter VerticalAlignment="Center"/>
+                <Border x:Name="outer" Width="15" Height="15" CornerRadius="8" VerticalAlignment="Top" HorizontalAlignment="Right"
+                    Margin="0,14,0,0" BorderBrush="{DynamicResource Edge}" BorderThickness="1.5">
+                  <Ellipse x:Name="dot" Width="7" Height="7" Fill="Transparent"/>
+                </Border>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="card" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="card" Property="Background" Value="{DynamicResource Pale}"/>
+                <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource Active}"/>
+                <Setter TargetName="outer" Property="BorderBrush" Value="{DynamicResource Active}"/>
+                <Setter TargetName="dot" Property="Fill" Value="{DynamicResource Active}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="card" Property="BorderThickness" Value="2"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="link" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="2,0"/>
+      <Setter Property="Height" Value="24"/><Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
+      <Setter Property="FontSize" Value="12"/><Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="19"/>
+    </Style>
+    <Style x:Key="value" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI"/>
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="20"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Margin" Value="0,2,0,2"/>
+    </Style>
+    <Style x:Key="label" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </Window.Resources>
+  <Grid x:Name="Surface" Background="{DynamicResource Pane}">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="24,17,24,14">
+      <TextBlock Text="引擎与费用" FontSize="20" FontWeight="Bold"/>
+      <Button Style="{StaticResource link}" HorizontalAlignment="Right" Content="查看官方费率  ↗" Click="OpenPricing"/>
+    </Grid>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" CanContentScroll="False">
+      <StackPanel Margin="24,0,24,9">
+        <UniformGrid Rows="1" Columns="3" Margin="-4,0,-4,0">
+          <RadioButton x:Name="Local" Style="{StaticResource plan}" GroupName="model" Margin="4,0" Checked="ChoiceChanged">
+            <StackPanel><TextBlock Text="本机翻译" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="离线处理 · 免费" Margin="0,5,0,0" Style="{StaticResource hint}"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="Flash" Style="{StaticResource plan}" GroupName="model" Margin="4,0" Checked="ChoiceChanged">
+            <StackPanel><TextBlock Text="DeepSeek Flash" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="日常对话 · 费用较低" Margin="0,5,0,0" Style="{StaticResource hint}"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="Pro" Style="{StaticResource plan}" GroupName="model" Margin="4,0" Checked="ChoiceChanged">
+            <StackPanel><TextBlock Text="DeepSeek Pro" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="复杂语境 · 费用较高" Margin="0,5,0,0" Style="{StaticResource hint}"/></StackPanel>
+          </RadioButton>
+        </UniformGrid>
+        <Border x:Name="LocalInfo" Margin="0,14,0,0" Background="{DynamicResource Hover}" CornerRadius="10" Padding="16,14">
+          <StackPanel>
+            <TextBlock Text="当前在这台电脑上翻译" FontWeight="SemiBold"/>
+            <TextBlock Margin="0,5,0,0" Style="{StaticResource hint}" Text="无需 API Key。要使用云端翻译，请在上方选择 Flash 或 Pro，再输入自己的 DeepSeek 密钥。"/>
+          </StackPanel>
+        </Border>
+        <StackPanel x:Name="Credentials" Margin="0,12,0,0">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="获取 API Key  ↗" Click="OpenKeys" Style="{StaticResource link}"/>
+            <TextBlock Style="{StaticResource label}" Text="DeepSeek API Key"/>
+          </DockPanel>
+          <Grid Margin="0,6,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Border CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource Edge}" Padding="10,0">
+              <Grid>
+                <PasswordBox x:Name="Secret" PasswordChar="●" MaxLength="512" Padding="0" Height="32"
+                  FontSize="13" BorderThickness="0" VerticalContentAlignment="Center" PasswordChanged="SecretChanged"
+                  Background="Transparent" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Active}"
+                  AutomationProperties.Name="DeepSeek API Key"/>
+                <TextBlock x:Name="Placeholder" IsHitTestVisible="False" Style="{StaticResource hint}" Text="粘贴密钥，仅在此处输入"/>
+              </Grid>
+            </Border>
+            <Button x:Name="Check" Grid.Column="1" Margin="8,0,0,0" Content="查询余额" Click="BalanceClicked" ToolTip="直接向 DeepSeek 官方查询账户余额，不提交聊天内容"/>
+            <Button x:Name="Trial" Grid.Column="2" Margin="8,0,0,0" Background="{DynamicResource Hover}" Foreground="{DynamicResource Ink}" Content="试译一句（计费）" Click="TryTranslation"/>
+          </Grid>
+          <DockPanel Margin="0,6,0,0" LastChildFill="True">
+            <Button x:Name="ClearKey" DockPanel.Dock="Right" Style="{StaticResource link}" Click="RemoveKey" Content="清除密钥"/>
+            <CheckBox x:Name="Remember" Content="用当前 Windows 账号加密保存密钥" Foreground="{DynamicResource Soft}" IsChecked="True" FontSize="12" VerticalAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand"/>
+          </DockPanel>
+          <TextBlock x:Name="Connection" Style="{StaticResource hint}" Margin="0,1,0,0" Text="查询余额仅发送密钥。试译使用固定英文例句，不读取聊天。"/>
+        </StackPanel>
+        <Grid x:Name="More" Margin="0,12,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Style="{StaticResource label}" Text="译文风格"/>
+          <ComboBox x:Name="StyleChoice" Grid.Column="1" Margin="11,0,0,0" Width="112" Height="31" SelectedIndex="0" VerticalContentAlignment="Center" Padding="9,4">
+            <ComboBoxItem Content="自然口语"/><ComboBoxItem Content="严谨书面"/>
+          </ComboBox>
+          <TextBlock Style="{StaticResource label}" Grid.Column="3" Text="每日预算（元）"/>
+          <Border Grid.Column="4" Margin="8,0,0,0" CornerRadius="7" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Width="104" Padding="8,0">
+            <TextBox x:Name="Budget" Background="Transparent" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Active}"
+              BorderThickness="0" FontSize="14" MaxLength="10" VerticalContentAlignment="Center" TextChanged="BudgetChanged" AutomationProperties.Name="每日人民币预算"/>
+          </Border>
+        </Grid>
+        <Border Margin="0,14,0,0" Background="{DynamicResource Hover}" CornerRadius="11" Padding="15,12">
+          <StackPanel>
+            <UniformGrid Rows="1" Columns="3">
+              <StackPanel>
+                <TextBlock Text="今日预估" Style="{StaticResource hint}"/>
+                <TextBlock x:Name="TodayCost" Style="{StaticResource value}" Foreground="{DynamicResource Active}" Text="¥0.00"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="本次启动" Style="{StaticResource hint}"/>
+                <TextBlock x:Name="SessionCost" Style="{StaticResource value}" Text="¥0.00"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="累计预估" Style="{StaticResource hint}"/>
+                <TextBlock x:Name="AllCost" Style="{StaticResource value}" Text="¥0.00"/>
+              </StackPanel>
+            </UniformGrid>
+            <Border Height="5" CornerRadius="2.5" Margin="0,7,0,7" Background="{DynamicResource Edge}" x:Name="ProgressTrack" SizeChanged="TrackSized">
+              <Border x:Name="Used" Width="0" HorizontalAlignment="Left" Background="{DynamicResource Active}" CornerRadius="2.5"/>
+            </Border>
+            <TextBlock x:Name="TokenInfo" Style="{StaticResource hint}"/>
+            <TextBlock x:Name="Latest" Style="{StaticResource hint}"/>
+            <TextBlock x:Name="HoldNote" Style="{StaticResource hint}" Foreground="{DynamicResource Warning}" Visibility="Collapsed"/>
+          </StackPanel>
+        </Border>
+        <TextBlock x:Name="Prices" Margin="0,10,0,0" Style="{StaticResource hint}"/>
+        <TextBlock x:Name="BillingRules" Style="{StaticResource hint}" Text="按北京时间和人民币费率估算。预算不足时暂停新请求，实际扣费以 DeepSeek 账单为准。"/>
+        <CheckBox x:Name="Consent" Margin="0,11,0,0" VerticalContentAlignment="Top" Foreground="{DynamicResource Ink}" Cursor="Hand">
+          <StackPanel>
+            <TextBlock TextWrapping="Wrap" LineHeight="20" Text="我同意将各聊天中屏幕可见的待译正文发送给 DeepSeek，并按量付费。"/>
+            <TextBlock Style="{StaticResource hint}" Text="加密保存密钥后，下次启动会沿用所选引擎。"/>
+          </StackPanel>
+        </CheckBox>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="24,12">
+      <DockPanel>
+        <Button x:Name="ApplyButton" DockPanel.Dock="Right" Background="#137CCE" Foreground="White" Content="保存设置" Padding="20,0" FontWeight="SemiBold" Height="37" Click="SaveClick"/>
+        <Button DockPanel.Dock="Right" Content="取消" IsCancel="True" Click="CancelClicked" Padding="15,0" Height="37" Margin="0,0,10,0" Background="{DynamicResource Hover}" Foreground="{DynamicResource Ink}"/>
+        <TextBlock x:Name="ActionStatus" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{DynamicResource Warning}"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

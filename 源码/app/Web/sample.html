@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伴译 · 本地试译</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--surface:#fff;--text:#1c2936;--muted:#708293;--own:#e2ffdc;--hero:#edf8ff;--blue:#137bcc;
+--canvas:radial-gradient(ellipse at 11% 75%,#cce3b4,transparent 50%),radial-gradient(ellipse at 95% 85%,#99ccc3,transparent 70%),linear-gradient(125deg,#9accca,#dee5b7);--day:#37665668;--stroke:#23465a1b;--message-primary-color:#177fab;--av:#fff}
+@media(prefers-color-scheme:dark){
+:root{--surface:#202e3d;--text:#e9f1f9;--muted:#a1b6c9;--own:#274665;--hero:#294763;--blue:#83c8ff;--canvas:linear-gradient(135deg,#163e49,#122537 50%,#233f42);--day:#081e2d90;--stroke:#90b6cb2e;--message-primary-color:#85cefd}
+}
+body{display:grid;grid-template-rows:67px 1fr auto;height:100vh;margin:0;overflow:hidden;color:var(--text);font:15px/1.4 "Segoe UI","Microsoft YaHei UI",sans-serif;background:var(--canvas)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg width='220' height='174' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%23335751' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath d='M19 40l13-22 9 14 5-7 10 15z M27 27l6 3 3-5 M132 27c11-1 13-4 17-13-1 10 3 15 11 17-11 1-14 4-17 15 1-10-3-16-11-19z M75 78l19-5 5 19-19 5z M83 76l-1-4 5-1 1 4 M163 126c4-11 18-13 23-3 11-7 23 9 12 13l-33 0q-10-4-2-10z M22 131l18-14 0 25z M23 132l21 11 M35 151l8-7 M184 67l12-7 7 11-14 8z M184 67l11 2 1-9 M95 146c1-14 12-12 21-20-2 17-11 25-21 20zm-2 5 16-15'/%3E%3Ccircle cx='87' cy='85' r='5'/%3E%3Ccircle cx='28' cy='82' r='3'/%3E%3Ccircle cx='186' cy='23' r='3'/%3E%3Ccircle cx='139' cy='93' r='4'/%3E%3Cpath d='M99 19l-4 9-7-5 M120 93l-8 8 M61 132l4 4 M57 136l6-8 M143 145l6 5 M151 143l-9 9'/%3E%3C/g%3E%3C/svg%3E")}
+header{display:flex;align-items:center;gap:13px;padding:0 24px;background:var(--surface);box-shadow:0 1px 3px #2447541a;z-index:2}
+header svg{flex-shrink:0;border-radius:50%}
+h1{font-size:16px;line-height:23px;font-weight:650;margin:0 0 1px}
+small{font-size:12px;color:var(--muted)}
+button,textarea{font:inherit;color:inherit;outline-offset:3px}
+button{border:none;display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:600;cursor:pointer;border-radius:18px;background:var(--hero);color:var(--blue);padding:8px 14px}
+button:hover{filter:brightness(.96)}
+button svg{pointer-events:none}
+header button{margin-left:auto}
+.bubbles-scrollable{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2b535744 transparent;position:relative}
+.bubbles-inner{margin:auto;max-width:824px;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:22px clamp(16px,4vw,48px) 14px}
+.day{align-self:center;background:var(--day);color:#fff;font-size:12px;border-radius:18px;padding:4px 13px;margin-bottom:5px}
+.bubble{display:flex;align-items:end;gap:10px;max-width:91%;align-self:flex-start;min-width:0}
+.avatar{width:36px;height:36px;line-height:36px;border-radius:50%;text-align:center;color:white;font-size:17px;font-weight:600;flex-shrink:0}
+.bubble-content{background:var(--surface);border-radius:15px 15px 15px 4px;box-shadow:0 1.5px 2px #20473625;min-width:0;position:relative;padding:8px 13px 7px;max-width:100%}
+.name{font-size:13px;font-weight:650;margin-bottom:2px}
+.message{font-size:15.5px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+.time{float:right;color:var(--muted);margin-left:16px;font-size:11px;user-select:none;line-height:14px;transform:translateY(6px);font-variant-numeric:tabular-nums}
+.clearfix{display:table;clear:both}
+.is-out{align-self:flex-end}
+.is-out .bubble-content{border-radius:15px 15px 4px;background:var(--own);--message-primary-color:#389665;padding-top:10px;padding-bottom:9px}
+.is-out .time{color:#55a262}
+footer{padding:6px 18px 17px;z-index:1}
+form{margin:auto;display:flex;align-items:center;max-width:730px;background:var(--surface);border-radius:20px;box-shadow:0 2px 9px #28576324;gap:14px;padding:9px 10px 9px 19px}
+textarea{border:0;padding:1px 0;min-width:0;flex:1;resize:none;background:transparent;font-size:15px;line-height:24px;height:26px;max-height:120px;outline:none;scrollbar-width:thin;overflow-y:auto}
+textarea::placeholder{color:var(--muted)}
+form button{border-radius:14px;background:#1585d7;color:#fff;min-width:74px;justify-content:center;height:37px}
+form button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+    <rect width="48" height="48" fill="#98d7da"/><circle cx="33" cy="14" r="6.5" fill="#fff1a6"/>
+    <path d="M-2 44L19 11L36 36V55H0" fill="#3d8581"/><path d="M13 20L19 11L25 20L20 18L18 21Z" fill="white"/>
+    <path d="M4 48L33 21L52 40V52" fill="#1b665e"/><path d="M-5 31Q20 34 41 50H0" fill="#69ab79"/>
+  </svg>
+  <div><h1>周末徒步小组</h1><small>本地示例 · 这里的消息不会发到 Telegram</small></div>
+  <button id="simulate" type="button"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14M8 2V14" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg>模拟新消息</button>
+</header>
+<div class="bubbles bubbles-scrollable"><div class="bubbles-inner"><div class="day">今天</div></div></div>
+<footer>
+  <form>
+    <textarea rows="1" maxlength="32768" aria-label="本地试译" placeholder="输入一段外语试译，按 Enter 查看结果"></textarea>
+    <button type="submit" disabled>试译</button>
+  </form>
+</footer>
+<script>
+(() => {
+  const box=document.querySelector('.bubbles'), list=box.querySelector('.bubbles-inner');
+  const people=[['Alex','#237cbd','#7bc8f4'],['あおい','#a454ab','#f4a9ba'],['Мира','#bc5d27','#f5c250'],['Leo','#178776','#76d1b8'],['我','#3f9f67','#92db9d']];
+  let mid=0;
+  function node(tag,cls,text) {
+    const n=document.createElement(tag); n.className=cls;
+    if(text!=null)n.textContent=text;
+    return n;
+  }
+  function add(person,text,stamp,own=false) {
+    const [name,c1,c2]=people[person];
+    const bubble=node('div','bubble '+(own?'is-out':'is-in'));
+    bubble.dataset.mid=String(++mid); bubble.dataset.peerId='demo';
+    const avatar=node('div','avatar',name[0]), content=node('div','bubble-content');
+    avatar.style.background='linear-gradient(145deg,'+c2+','+c1+')';
+    const title=node('div','name',name);
+    title.style.color=matchMedia('(prefers-color-scheme: dark)').matches?c2:c1;
+    if(!own){bubble.append(avatar);content.append(title)}
+    const message=node('div','message spoilers-container'), source=node('span','source',text);
+    message.append(source,node('span','time',stamp+(own?'  ✓✓':'')),node('span','clearfix'));
+    content.append(message); bubble.append(content); list.append(bubble);
+    box.scrollTop=box.scrollHeight;
+  }
+  const samples=[
+    [0,'The weather forecast says it will be sunny tomorrow morning. ☀️','18:21'],
+    [1,'明日は駅の北口で会いましょう。','18:23'],
+    [4,'好，明早八点见！','18:24',true],
+    [2,'Я возьму воду и бутерброды. Кто принесёт кофе?','18:25'],
+    [3,'¡Yo llevo el café! También tengo un mapa de la ruta.','18:26']
+  ];
+  const extras=[
+    [0,'The last train back leaves at 6:45 pm. Let’s be at the station by 6:15.'],
+    [1,'山頂は風が強いので、上着を忘れないでください。'],
+    [2,'В начале маршрута есть небольшой магазин.'],
+    [3,'Je peux aussi apporter des fruits et des biscuits.'],
+    [0,'Please share the photos in this group when we get back.'],
+    [1,'오후에는 비가 올 수도 있으니 우산을 챙겨 주세요.']
+  ];
+  samples.forEach(x=>add(...x));
+  let count=0;
+  const now=()=>new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  document.querySelector('#simulate').onclick=()=>add(...extras[count++%extras.length],now());
+  const form=document.querySelector('form'),input=form.querySelector('textarea'),submit=form.querySelector('button');
+  input.oninput=()=>{submit.disabled=!input.value.trim(); input.style.height='26px'; input.style.height=input.scrollHeight+'px'};
+  form.onsubmit=ev=>{
+    ev.preventDefault(); if(!input.value.trim())return;
+    add(4,input.value.trim(),now(),true); input.value=''; input.oninput();input.focus();
+  };
+  input.onkeydown=ev=>{ if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();form.requestSubmit()} };
+})();
+</script>
+</body>
+</html>
