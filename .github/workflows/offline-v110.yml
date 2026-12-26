@@ -1,0 +1,33 @@
+name: Publish verified offline installer 1.1.0
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  offline:
+    if: github.repository == 'p20030920p/telegram-banyi' && github.ref == 'refs/heads/main' && github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the private source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Fetch and verify the two private release inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 packaging/offline/publish_files.py inputs
+
+      - name: Download the official model and reconstruct the exact MSI
+        run: |
+          python3 packaging/offline/download_model.py
+          python3 packaging/offline/restore_msi.py --manifest SHA256-OFFLINE.txt
+
+      - name: Publish the single installer first and check the backup volumes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 packaging/offline/publish_files.py publish
