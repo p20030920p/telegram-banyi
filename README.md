@@ -2,16 +2,30 @@
 
 在独立的 Windows 窗口中使用 Telegram 官方网页版。进入会话后，外语正文下方自动显示简体中文。新消息、编辑和向上翻看的历史消息会陆续翻译。
 
-**[下载伴译 Windows 安装程序 · 74 MB](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64-online.exe)**　·　[全部安装文件与校验值](https://github.com/p20030920p/telegram-banyi/releases/latest)　·　[使用说明](docs/使用说明.txt)
+**[下载完整离线安装包 · Windows x64 · 1.55 GB](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi)**　·　[分卷与校验值](https://github.com/p20030920p/telegram-banyi/releases/tag/v1.1.0)　·　[小型安装程序 · 74 MB](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64-online.exe)　·　[使用说明](docs/使用说明.txt)
 
 ![伴译界面，示例消息来自内置试译页](docs/试译预览.png)
 
 ## 安装和打开
 
-1. 登录有权限的 GitHub 账号，下载 [小型安装程序](packaging/online/README.md) `Banyi-1.1.0-win-x64-online.exe`。它需要 .NET Framework 4.8，可以选用原有的 `runtime\models\HY-MT1.5-1.8B-Q6_K.gguf`，或从 Hugging Face 下载约 1.47 GB 的模型。验证通过后，程序会自动还原并打开完整安装包。如果已经有 `Banyi-1.1.0-win-x64.msi`（约 1.55 GB，含本机模型和 .NET 桌面运行时），直接双击即可。GitHub 的源码压缩包只用于开发。
+1. 登录有权限的 GitHub 账号，下载完整离线包 `Banyi-1.1.0-win-x64.msi`，内含本机翻译模型和 .NET 桌面运行时。单文件下载不稳定时可使用[分卷安装](#分卷安装)。GitHub 的源码压缩包只用于开发。
 2. 在 64 位 Windows 10 或 11 上双击安装。安装程序使用当前 Windows 用户的个人目录。首次运行前请确认系统已有 [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。此个人版本没有商业签名，可对照同一版本中附带的 SHA-256 校验值。
 3. 从开始菜单或桌面打开「伴译」。登录后进入聊天、群组或频道。点击「自动翻译」或用 `Ctrl + Shift + T` 切换双语显示。「本地试译」无需登录，不使用付费接口。
 4. 如果原来用的是便携版，请先退出旧窗口再启动安装版。同一 Windows 用户会沿用原有网页登录会话和翻译设置。卸载可从 Windows 的「已安装的应用」执行，会保留用户数据。若要退出账号及移除已保存的密钥，请在卸载前分别在 Telegram 和伴译中执行。
+
+## 分卷安装
+
+单文件下载中断时，可按需重下个别分卷。合并工具适用于 Windows x64 和 .NET Framework 4.8。
+
+1. 下载 [合并工具](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-Join.exe) 和下方全部 8 个分卷，放在同一个本机文件夹内，保留原始文件名。合并前至少留出 1.56 GB 空间。
+2. 双击 `Banyi-1.1.0-Join.exe`。它会离线核对每卷、合并文件，再次校验写入磁盘的 MSI。如果提示某卷损坏，只需重新下载该卷。
+3. 看到「校验通过」后，双击同一文件夹里的 `Banyi-1.1.0-win-x64.msi` 安装。已有同名文件时工具不会覆盖。合并工具和分卷可留作备份。
+
+[第 1 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.001) · [第 2 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.002) · [第 3 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.003) · [第 4 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.004) · [第 5 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.005) · [第 6 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.006) · [第 7 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.007) · [第 8 卷](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi.008)
+
+[分卷及完整包 SHA-256](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/SHA256-OFFLINE.txt) · [合并工具源码与验证方法](packaging/offline/README.md)
+
+也可以使用 [小型安装程序](packaging/online/README.md) 选取已有模型或从 Hugging Face 获取模型。三种方式最终使用相同的完整 MSI。
 
 ## 翻译和费用
 
