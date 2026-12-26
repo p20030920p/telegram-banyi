@@ -17,6 +17,7 @@ artifacts/
 *.msix
 *.cab
 *.gguf
+packaging/online/package.gz
 *.wixpdb
 *.zip
 *.7z
