@@ -204,6 +204,13 @@
     const key = [seen,waiting,failures].join('/');
     if (key !== lastStatus) { lastStatus=key; send({type:'state',seen,waiting,failures}); }
   }
+  function visibleAncestors(el) {
+    for (let node=el; node; node=node.parentElement) {
+      const style=getComputedStyle(node);
+      if (style.visibility!=='visible' || style.display==='none' || Number(style.opacity)===0) return false;
+    }
+    return true;
+  }
   function scan() {
     if (!enabled || stopped || paused) return;
     if (cloud && document.hidden && !config.sampleTest) return;
@@ -219,7 +226,8 @@
       const clip = cloud ? el.closest(scrollers)?.getBoundingClientRect() : null;
       const visible=r.bottom>Math.max(0,clip?.top??0) && r.top<Math.min(h,clip?.bottom??h)
         && (!cloud || (r.left<Math.min(w,clip?.right??w) && r.right>Math.max(0,clip?.left??0)
-          && el.checkVisibility({opacityProperty:true,visibilityProperty:true})));
+          && (el.checkVisibility ? el.checkVisibility({opacityProperty:true,visibilityProperty:true})
+            : visibleAncestors(el))));
       const near = cloud ? visible : r.bottom >= -h*0.9 && r.top <= h*1.65;
       if (!near) firstVisible.delete(el);
       const prev = rendered.get(el);
@@ -255,7 +263,7 @@
         changes.push({el,edit:()=>makeLine(el,src,cache.get(src),err)});
       } else {
         // New arrivals and the visible screen take priority over older offscreen history.
-        candidates.push({src, visible, distance:Math.abs(h-r.bottom)});
+        candidates.push({src, visible, distance:config.mobile && config.sample ? r.top : Math.abs(h-r.bottom)});
         wanted.add(src);
       }
     }
@@ -275,7 +283,7 @@
     candidates.sort((a,b)=>Number(b.visible)-Number(a.visible)||a.distance-b.distance);
     const running=new Set(Array.from(active.values(),v=>v.src));
     for (const c of candidates) {
-      if (active.size>=(cloud?3:5)) break;
+      if (active.size>=(config.mobile?2:cloud?3:5)) break;
       if (running.has(c.src) || failed.has(c.src)) continue;
       const id=++counter;
       active.set(id,{src:c.src,started:performance.now()}); running.add(c.src);
@@ -300,7 +308,7 @@
       if (route!==m.route || cloud!==!!m.cloud) {
         cancelAll(); route=m.route; cloud=!!m.cloud;
       }
-      enabled=!!m.enabled; large=!!m.large; paused=cloud && !!m.paused;
+      enabled=!!m.enabled; large=!!m.large; paused=(cloud || config.mobile) && !!m.paused;
       if (!enabled) { cancelAll(); status(0,0,0); }
       else if (paused) pauseJobs();
       else schedule(0);

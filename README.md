@@ -1,19 +1,33 @@
 # 伴译 · Telegram 双语阅读
 
-在独立的 Windows 窗口中使用 Telegram 官方网页版。进入会话后，外语正文下方自动显示简体中文。新消息、编辑和向上翻看的历史消息会陆续翻译。
+在 Windows 和 Android 上用独立窗口打开 Telegram 官方网页版，外语正文下方自动显示简体中文。新消息、编辑和向上翻看的历史消息会陆续翻译。
 
-**[下载完整离线安装包 · Windows x64 · 1.55 GB](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64.msi)**　·　[分卷与校验值](https://github.com/p20030920p/telegram-banyi/releases/tag/v1.1.0)　·　[小型安装程序 · 74 MB](https://github.com/p20030920p/telegram-banyi/releases/download/v1.1.0/Banyi-1.1.0-win-x64-online.exe)　·　[使用说明](docs/使用说明.txt)
+**[Android 双模型 APK](https://github.com/p20030920p/telegram-banyi/releases/download/v1.2.0/Banyi-1.2.0-Android.apk)** · **[Windows x64 安装包](https://github.com/p20030920p/telegram-banyi/releases/download/v1.2.0/Banyi-1.2.0-win-x64.msi)** · [其他版本和校验值](https://github.com/p20030920p/telegram-banyi/releases/tag/v1.2.0)
+
+## Android
+
+推荐双模型版，内置 Qwen3 1.7B 和 0.6B，安装后可断网试译。点顶部模型名可切换本机 Qwen 和按量收费的 DeepSeek。手机无需连接电脑。另有 [408 MB 省空间版](https://github.com/p20030920p/telegram-banyi/releases/download/v1.2.0/Banyi-1.2.0-Android-0.6B.apk) 与手动导入版，详见[手机版说明](android/README.md)。
+
+<img src="docs/安卓试译.png" width="270" alt="手机本机试译"> <img src="docs/安卓模型.png" width="270" alt="翻译设置">
+
+## Windows
+
+桌面安装包内置 HY，Qwen3 4B 权重另行导入。点「引擎与费用 → Qwen3 4B → 下载模型」，选取下载完成的 [Q4_K_M 文件](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf)，点击「导入 GGUF → 使用本机 Qwen」。切换时会自动重新翻译当前页。[使用说明](docs/使用说明.txt)
+
+![切换本机 Qwen](docs/Qwen设置.png)
 
 ![伴译界面，示例消息来自内置试译页](docs/试译预览.png)
 
-## 安装和打开
+### 安装和打开
 
-1. 登录有权限的 GitHub 账号，下载完整离线包 `Banyi-1.1.0-win-x64.msi`，内含本机翻译模型和 .NET 桌面运行时。单文件下载不稳定时可使用[分卷安装](#分卷安装)。GitHub 的源码压缩包只用于开发。
+1. 下载完整离线包 `Banyi-1.2.0-win-x64.msi`，内含 HY 模型和 .NET 桌面运行时。也可以解压 [73 MB 便携包](https://github.com/p20030920p/telegram-banyi/releases/download/v1.2.0/Banyi-1.2.0-win-x64.zip)，按需导入本地模型。GitHub 的源码压缩包只用于开发。
 2. 在 64 位 Windows 10 或 11 上双击安装。安装程序使用当前 Windows 用户的个人目录。首次运行前请确认系统已有 [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。此个人版本没有商业签名，可对照同一版本中附带的 SHA-256 校验值。
 3. 从开始菜单或桌面打开「伴译」。登录后进入聊天、群组或频道。点击「自动翻译」或用 `Ctrl + Shift + T` 切换双语显示。「本地试译」无需登录，不使用付费接口。
 4. 如果原来用的是便携版，请先退出旧窗口再启动安装版。同一 Windows 用户会沿用原有网页登录会话和翻译设置。卸载可从 Windows 的「已安装的应用」执行，会保留用户数据。若要退出账号及移除已保存的密钥，请在卸载前分别在 Telegram 和伴译中执行。
 
-## 分卷安装
+### 旧版 1.1.0 分卷安装
+
+以下分卷和小型安装程序只适用于 1.1.0，该版本没有 Qwen。首次安装请优先选择上方 1.2.0 版本。
 
 单文件下载中断时，可按需重下个别分卷。合并工具适用于 Windows x64 和 .NET Framework 4.8。
 
@@ -31,7 +45,7 @@
 
 | 引擎 | 用途 | 数据和费用 |
 | --- | --- | --- |
-| 本机翻译 | 普通聊天或私密内容 | 默认启用，本地推理，无 API 费 |
+| HY-MT 1.8B / Qwen3 4B | 普通聊天或私密内容 | 本地推理，无 API 费 |
 | DeepSeek Flash | 日常群聊 | 可见的待译正文提交至 DeepSeek，按量收费 |
 | DeepSeek Pro | 术语和难句 | 同样按量收费，单价更高 |
 
@@ -62,4 +76,4 @@
 
 若已下载依赖，可向第一步传入 `-LlamaArchive` 和 `-LocalModel` 两个文件路径。第二步的 `-OfflineTest` 选项可替代 `-Verify` 来跳过连接 Telegram。测试使用隔离配置与模拟 DeepSeek 接口，不需要实际账户或余额。安装包和校验值写入 `dist`，不进入 Git 历史。
 
-详见 [开发说明](源码/开发说明.md) 和 [自检记录](源码/tests/window.log)。本仓库为个人私有项目。第三方组件的许可及声明随安装包提供，见 [runtime](runtime)。本应用与 Telegram、腾讯及 DeepSeek 无隶属关系，未获三者赞助或背书。
+第一步加 `-WithQwen` 可准备桌面版第二个本机模型。MSI 仅打包 HY，`py -3.12 packaging/portable.py` 生成无模型的便携 ZIP。详见 [开发说明](源码/开发说明.md)、[自检记录](源码/tests/window.log) 和 [Android 构建方法](android/README.md)。第三方组件的许可及声明见 [runtime](runtime) 和 [Qwen 声明](android/assets/licenses/Qwen.txt)。本应用与 Telegram、腾讯、Qwen 及 DeepSeek 无隶属关系。

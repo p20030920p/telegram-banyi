@@ -30,15 +30,15 @@
     <Style TargetType="RadioButton" x:Key="plan">
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Height" Value="72"/>
+      <Setter Property="MinHeight" Value="66"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="card" CornerRadius="11" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Background="{DynamicResource Pane}" Padding="13,0">
+            <Border x:Name="card" CornerRadius="11" BorderBrush="{DynamicResource Edge}" BorderThickness="1" Background="{DynamicResource Pane}" Padding="13,10">
               <Grid>
-                <ContentPresenter VerticalAlignment="Center"/>
+                <ContentPresenter VerticalAlignment="Center" Margin="0,0,22,0"/>
                 <Border x:Name="outer" Width="15" Height="15" CornerRadius="8" VerticalAlignment="Top" HorizontalAlignment="Right"
-                    Margin="0,14,0,0" BorderBrush="{DynamicResource Edge}" BorderThickness="1.5">
+                    Margin="0,4,0,0" BorderBrush="{DynamicResource Edge}" BorderThickness="1.5">
                   <Ellipse x:Name="dot" Width="7" Height="7" Fill="Transparent"/>
                 </Border>
               </Grid>
@@ -84,21 +84,28 @@
     </Grid>
     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" CanContentScroll="False">
       <StackPanel Margin="24,0,24,9">
-        <UniformGrid Rows="1" Columns="3" Margin="-4,0,-4,0">
-          <RadioButton x:Name="Local" Style="{StaticResource plan}" GroupName="model" Margin="4,0" Checked="ChoiceChanged">
-            <StackPanel><TextBlock Text="本机翻译" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="离线处理 · 免费" Margin="0,5,0,0" Style="{StaticResource hint}"/></StackPanel>
+        <UniformGrid Rows="2" Columns="2" Margin="-4,-4,-4,-4">
+          <RadioButton x:Name="Local" Style="{StaticResource plan}" GroupName="model" Margin="4" Checked="ChoiceChanged" AutomationProperties.Name="HY 本地免费翻译">
+            <StackPanel><TextBlock Text="HY-MT 1.8B" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="HyHint" Text="本机离线 · 免费" Margin="0,4,0,0" Style="{StaticResource hint}"/></StackPanel>
           </RadioButton>
-          <RadioButton x:Name="Flash" Style="{StaticResource plan}" GroupName="model" Margin="4,0" Checked="ChoiceChanged">
-            <StackPanel><TextBlock Text="DeepSeek Flash" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="日常对话 · 费用较低" Margin="0,5,0,0" Style="{StaticResource hint}"/></StackPanel>
+          <RadioButton x:Name="Qwen" Style="{StaticResource plan}" GroupName="model" Margin="4" Checked="ChoiceChanged" AutomationProperties.Name="Qwen3 本地免费翻译">
+            <StackPanel><TextBlock Text="Qwen3 4B" FontWeight="SemiBold" FontSize="14"/><TextBlock x:Name="QwenHint" Text="本机离线 · 免费" Margin="0,4,0,0" Style="{StaticResource hint}"/></StackPanel>
           </RadioButton>
-          <RadioButton x:Name="Pro" Style="{StaticResource plan}" GroupName="model" Margin="4,0" Checked="ChoiceChanged">
-            <StackPanel><TextBlock Text="DeepSeek Pro" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="复杂语境 · 费用较高" Margin="0,5,0,0" Style="{StaticResource hint}"/></StackPanel>
+          <RadioButton x:Name="Flash" Style="{StaticResource plan}" GroupName="model" Margin="4" Checked="ChoiceChanged">
+            <StackPanel><TextBlock Text="DeepSeek Flash" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="云端计费 · 日常对话" Margin="0,4,0,0" Style="{StaticResource hint}"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="Pro" Style="{StaticResource plan}" GroupName="model" Margin="4" Checked="ChoiceChanged">
+            <StackPanel><TextBlock Text="DeepSeek Pro" FontWeight="SemiBold" FontSize="14"/><TextBlock Text="云端计费 · 复杂语境" Margin="0,4,0,0" Style="{StaticResource hint}"/></StackPanel>
           </RadioButton>
         </UniformGrid>
         <Border x:Name="LocalInfo" Margin="0,14,0,0" Background="{DynamicResource Hover}" CornerRadius="10" Padding="16,14">
           <StackPanel>
-            <TextBlock Text="当前在这台电脑上翻译" FontWeight="SemiBold"/>
-            <TextBlock Margin="0,5,0,0" Style="{StaticResource hint}" Text="无需 API Key。要使用云端翻译，请在上方选择 Flash 或 Pro，再输入自己的 DeepSeek 密钥。"/>
+            <DockPanel>
+              <Button x:Name="ImportModel" DockPanel.Dock="Right" Content="导入 GGUF" Margin="8,0,0,0" Click="ImportClicked"/>
+              <Button x:Name="GetModel" DockPanel.Dock="Right" Style="{StaticResource link}" Content="下载模型  ↗" Click="DownloadClicked"/>
+              <TextBlock x:Name="LocalStatus" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            </DockPanel>
+            <TextBlock x:Name="LocalDetails" Margin="0,5,0,0" Style="{StaticResource hint}"/>
           </StackPanel>
         </Border>
         <StackPanel x:Name="Credentials" Margin="0,12,0,0">

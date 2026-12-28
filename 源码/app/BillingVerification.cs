@@ -72,7 +72,22 @@ public partial class MainWindow
              !DeepSeekService.Sensitive("Hi, see you at 11."),"Skip common verification codes and secret-like text");
         var fake=new VerificationTransport();
         using var c=new DeepSeekService(dir,fake,()=>when);
-        Check(!c.Online && !c.HasKey && c.Limit==1m && fake.Calls==0,"Clean install is local-only");
+        Check(!c.Online && !c.HasKey && c.Offline==LocalModel.HY && c.Limit==1m && fake.Calls==0,"Clean install is local-only");
+        var upgrade=Path.Combine(dir,"upgrade");
+        DataFile.Save(Path.Combine(upgrade,"translation-engine.json"),new {Engine=0,Tone=1,Limit=2.50m,ProtectedKey=(string?)null});
+        using (var legacy=new DeepSeekService(upgrade,new VerificationTransport()))
+        {
+            Check(!legacy.Online && legacy.Offline==LocalModel.HY && legacy.Tone==Tone.Precise && legacy.Limit==2.50m,
+                "Version 1.1 config defaults to HY and preserves budget and tone");
+            Check(legacy.Save(Provider.Local,Tone.Precise,2.50m,null,false,false,LocalModel.Qwen),
+                "Selecting Qwen alone invalidates prior translations");
+        }
+        using (var restoredLocal=new DeepSeekService(upgrade,new VerificationTransport()))
+            Check(!restoredLocal.HasKey && !restoredLocal.Online && restoredLocal.Offline==LocalModel.Qwen,
+                "Offline Qwen preference survives restart without any API key");
+        if (!LocalWeights.Qwen.Installed)
+            Check(LocalWeights.Resolve(LocalModel.Qwen)==(LocalWeights.HY.Installed?LocalWeights.HY:LocalWeights.Qwen),
+                "Missing Qwen falls back to local HY if available, otherwise awaits import");
         const string key=VerificationTransport.Key;
         string balance=await c.QueryBalanceAsync(key,false,CancellationToken.None);
         Check(balance.Contains("¥12.34") && balance.Contains("$1.75") && fake.Calls==0 && c.Book.Total==0,"Account balance is separate from translation cost");
@@ -165,6 +180,17 @@ public partial class MainWindow
         dialog.Show();
         await Task.Delay(160);
         CaptureSettings(dialog,"engines-local");
+        dialog.Qwen.IsChecked=true;
+        await Task.Delay(100);
+        CaptureSettings(dialog,"engines-qwen");
+        Check(!dialog.Trial.IsVisible && !dialog.Consent.IsVisible && dialog.LocalStatus.Text.Contains("Qwen3")
+              && dialog.ImportModel.IsVisible==!LocalWeights.Qwen.Installed,"Local Qwen card is free and offers import when absent");
+        if (!LocalWeights.Qwen.Installed)
+        {
+            dialog.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(dialog.ActionStatus.Text.Contains("导入") && service.Offline==LocalModel.HY && !service.Online && fake.Calls==0,
+                "Missing Qwen cannot silently enable a paid provider");
+        }
         dialog.Flash.IsChecked=true;
         await Task.Delay(190);
         CaptureSettings(dialog,"engines-flash");
@@ -189,11 +215,24 @@ public partial class MainWindow
         });
         Check(confirm.ShowDialog()==true && confirm.SwitchRequired && service.Limit==1.25m && service.Engine==Provider.Flash,
             "Native settings save, consent, daily limit and provider");
+        if (LocalWeights.Qwen.Installed)
+        {
+            var offline=Dialog();
+            offline.Loaded+=(_,_)=>Dispatcher.InvokeAsync(()=>{
+                offline.Qwen.IsChecked=true;
+                offline.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if(offline.IsVisible)offline.Close();
+            });
+            Check(offline.ShowDialog()==true && offline.SwitchRequired && service.Offline==LocalModel.Qwen &&
+                !service.Online && service.Remembered && service.Limit==1.25m && fake.Calls==1,
+                "Qwen selection disables DeepSeek and retains the saved key and daily limit");
+        }
     }
 
     private async Task CheckCloudReaderAsync()
     {
         if (!test || !cloud.Simulated || demo==null) throw new InvalidOperationException();
+        demo.SimulateCloud=true;
         cloud.Save(Provider.Flash,Tone.Natural,1,VerificationTransport.Key,false,false);
         demo.ResetEngine();
         await WaitDemo("[...document.querySelectorAll('[data-banyi-line=ok]')].filter(n=>n.shadowRoot.textContent.includes('模拟快速译文')).length>=3",
@@ -242,8 +281,8 @@ public partial class MainWindow
         demo.ResetEngine();
         await WaitDemo("[...document.querySelectorAll('[data-banyi-line=ok]')].filter(n=>n.shadowRoot.textContent.includes('模拟专业译文')).length>=3",
             "Switch to Pro replaces cached Flash translations");
-        cloud.Save(Provider.Local,Tone.Natural,1,null,false,true);
-        demo.ResetEngine();
+        demo.SimulateCloud=false;
+        ApplyEngine(cloud.Save(Provider.Local,Tone.Natural,1,null,false,true,LocalModel.HY));
         await WaitDemo("document.querySelectorAll('[data-banyi-line=ok]').length===4 && ![...document.querySelectorAll('[data-banyi-line]')].some(n=>n.shadowRoot.textContent.includes('模拟专业译文'))",
             "Return to the real local model after cloud simulation");
     }

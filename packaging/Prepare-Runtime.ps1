@@ -1,6 +1,6 @@
 #Requires -Version 7.2
 [CmdletBinding()]
-param([string]$LlamaArchive, [string]$LocalModel)
+param([string]$LlamaArchive, [string]$LocalModel, [switch]$WithQwen, [string]$QwenModel)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $lock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'runtime.lock.json') -Raw | ConvertFrom-Json
@@ -51,3 +51,13 @@ if ($source -ne $target) {
     [IO.File]::Move($target+'.partial',$target,$true)
 }
 Write-Host "Verified $($lock.llama.files.Count) native libraries and HY-MT1.5 Q6_K."
+if ($WithQwen -or $QwenModel) {
+    $target = Join-Path $models $lock.qwen.name
+    $source = Get-BanyiDependency $target $QwenModel $lock.qwen
+    if ($source -ne $target) {
+        Copy-Item -LiteralPath $source -Destination ($target+'.partial') -Force
+        if (!(Test-BanyiFile ($target+'.partial') $lock.qwen.sha256)) { throw 'Qwen copy did not verify.' }
+        [IO.File]::Move($target+'.partial',$target,$true)
+    }
+    Write-Host 'Verified Qwen3 4B Instruct 2507 Q4_K_M.'
+}

@@ -1,0 +1,15 @@
+Qwen3 models by the Qwen team, distributed under Apache License 2.0.
+The selected weights are GGUF Q4_K_M quantizations by Unsloth, used unmodified.
+This app is independently developed. No endorsement is implied.
+
+Qwen3-1.7B
+https://huggingface.co/Qwen/Qwen3-1.7B
+https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/tree/d7f544eead698dbd1f15126ef60b45a1e1933222
+
+Qwen3-0.6B
+https://huggingface.co/Qwen/Qwen3-0.6B
+https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/tree/50968a4468ef4233ed78cd7c3de230dd1d61a56b
+
+Qwen3-4B-Instruct-2507
+https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
+https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9

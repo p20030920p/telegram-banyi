@@ -64,6 +64,30 @@ public partial class MainWindow
         using var target=File.Create(Path.Combine(Checks,name+".png")); encoder.Save(target);
     }
 
+    private async Task CheckQwenAsync()
+    {
+        if (!test || !cloud.Simulated || demo==null || current!=demo) throw new InvalidOperationException();
+        if (!LocalWeights.Qwen.Installed)
+        {
+            Record("SKIP Qwen inference: optional weights missing");
+            return;
+        }
+        await demo.Core.ExecuteScriptAsync("document.querySelectorAll('[data-banyi-line]').forEach(n=>n.dataset.previous='1')");
+        ApplyEngine(cloud.Save(Provider.Local,Tone.Natural,1,null,false,false,LocalModel.Qwen));
+        Check(translator.Model==LocalWeights.Qwen && !cloud.Online && EngineLabel.Text.Contains("Qwen") &&
+            demo.Jobs==0,"Switch to local Qwen resets pending jobs and updates the toolbar");
+        await WaitDemo("""
+            !document.querySelector('[data-previous]') && document.querySelectorAll('[data-banyi-line=ok]').length===4 &&
+            [...document.querySelectorAll('[data-banyi-line=ok]')].every(n=>/[\u3400-\u9fff]/.test(n.shadowRoot.querySelector('.line').lastChild.textContent))
+            ""","Qwen retranslated four original bubbles in place using Chinese",120);
+        Check(translator.Device is "cpu" or "gpu" && cloud.Book.Total==0 && cloud.Book.InFlight==0,
+            "Real local Qwen inference, zero paid requests");
+        await CaptureAsync("preview-qwen");
+        cloud.Save(Provider.Flash,Tone.Natural,1,VerificationTransport.Key,false,false);
+        Check(!demo.CloudMode && cloud.Offline==LocalModel.Qwen && EngineLabel.Text.Contains("Qwen"),
+            "Even with DeepSeek selected, the sample uses the last offline model");
+    }
+
     // Run via --self-test. All interactive checks run against a separate in-memory example.
     // The two web checks examine only public login form selectors in a new private profile.
     private async Task VerifyAsync()
@@ -88,6 +112,7 @@ public partial class MainWindow
             await CheckBillingAsync();
             await CheckEngineWindowAsync();
             if(Environment.GetCommandLineArgs().Contains("--billing-only")) { Record("SUCCESS"); return; }
+            Check(translator.Model.Installed,"Local model available for inference tests");
             await ShowTabAsync(true);
             Record("sample view initialized");
             await UntilAsync(()=>demo!.Ready || demo.Error!=null,15,"sample navigation");
@@ -97,6 +122,7 @@ public partial class MainWindow
             await Task.Delay(200);
             Record("sample active: "+StatusText.Text+" | "+DeviceInfo.Text);
             await CaptureAsync("preview");
+            await CheckQwenAsync();
             await CheckCloudReaderAsync();
             await WaitDemo("[...document.querySelectorAll('[data-banyi-line]')].every(n=>/[\\u3400-\\u9fff]/.test(n.shadowRoot.querySelector('.line').lastChild.textContent))",
                 "Simplified Chinese translation output");

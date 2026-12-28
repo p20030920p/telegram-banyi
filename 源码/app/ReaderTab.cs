@@ -25,7 +25,8 @@ internal sealed class ReaderTab(bool sample, LocalTranslator translator,DeepSeek
     private bool sampleTest, minimized;
     private string session="";
     private string route=Guid.NewGuid().ToString("N");
-    public bool CloudMode=>cloud.Online && (!sample || (sampleTest && cloud.Simulated));
+    internal bool SimulateCloud {get;set;}
+    public bool CloudMode=>cloud.Online && (!sample || (sampleTest && cloud.Simulated && SimulateCloud));
     public bool CloudSuspended=>minimized && CloudMode;
     private ulong navigation;
     public bool Sample => sample;

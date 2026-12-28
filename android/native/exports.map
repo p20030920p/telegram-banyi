@@ -1,0 +1,4 @@
+{
+    global: Java_com_banyi_reader_QwenEngine_*;
+    local: *;
+};

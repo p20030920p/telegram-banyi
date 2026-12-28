@@ -33,6 +33,7 @@ public partial class MainWindow : Window
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Banyi");
         cloud=test ? new DeepSeekService(Path.Combine(userDir,"check-"+Guid.NewGuid().ToString("N")),new VerificationTransport()) :
             new DeepSeekService(userDir);
+        translator.Select(LocalWeights.Resolve(cloud.Offline));
         InitializeComponent();
         var screen=SystemParameters.WorkArea;
         Width=Math.Min(Width,screen.Width-38); Height=Math.Min(Height,screen.Height-38);
@@ -49,6 +50,7 @@ public partial class MainWindow : Window
         Theme();
         StateBox.MouseLeftButtonUp+=(_,ev)=>{
             if (current?.CloudMode==true && (cloud.Issue.Length>0 || cloud.Book.Unavailable)) OpenEngine(StateBox,ev);
+            else if (current?.CloudMode!=true && (translator.Model.Kind!=cloud.Offline || !translator.Model.Installed)) OpenEngine(StateBox,ev);
             else if (translator.Device=="error" || current?.Failed>0) RetryAll(StateBox,ev);
         };
         translator.Changed+=Update;
@@ -120,6 +122,7 @@ public partial class MainWindow : Window
         {
             current.View.Visibility=Visibility.Hidden;
             current.Preferences(false,EnabledNow,Big);
+            if (current.Sample && cloud.Online) translator.Stop();
         }
         bool create=tab==null;
         if (create)
@@ -162,7 +165,7 @@ public partial class MainWindow : Window
     private void SetButtons()
     {
         SampleText.Text=sampleMode?"返回 Telegram":"本地试译";
-        SampleButton.ToolTip=sampleMode?"打开 Telegram 网页版":"无需登录，使用示例消息体验翻译";
+        SampleButton.ToolTip=sampleMode?"打开 Telegram 网页版":"无需登录，用本机 "+translator.Model.Kind+" 免费试译";
         SampleSymbol.Data=Geometry.Parse(sampleMode?"M 7 1 L 1 7 L 7 13 M 1 7 H 16":
             "M1 3Q1 1 3 1H14Q16 1 16 3V10Q16 12 14 12H8L4 15V12H3Q1 12 1 10Z M5 5H12 M5 8H9");
         Title=sampleMode?"伴译  ·  本地试译":"伴译  ·  Telegram 双语阅读  |  web.telegram.org";
@@ -204,12 +207,13 @@ public partial class MainWindow : Window
         var bill=book.Today;
         string name=cloud.Engine==Provider.Pro?"Pro":"Flash";
         string price=Pricing.Money(bill.Cost);
-        EngineLabel.Text=online?$"{name} · 今日约 {price}":"引擎与费用";
+        var local=translator.Model;
+        EngineLabel.Text=online?$"{name} · 今日约 {price}":$"{local.Kind} · 引擎与费用";
         if (online && book.UnknownCount>0) EngineLabel.Text+=" *";
         EngineButton.ToolTip=online?
             $"引擎与费用  ·  {Pricing.Name(cloud.Engine)}\n今日约 {price} / {Pricing.Money(cloud.Limit)}    本次约 {Pricing.Money(book.Session)}\n"+
             (book.UnknownCount>0?$"有 {book.UnknownCount} 笔用量待核对。":"")+"按实际 Token 用量估算，点击查看明细或切换引擎":
-            "选择本机翻译、DeepSeek Flash 或 Pro，查看用量与费用";
+            $"{local.Name}  ·  本机免费翻译\n切换 HY、Qwen 或 DeepSeek，查看用量与费用";
         string state="本机翻译",color="Positive";
         if (!EnabledNow) { state="已暂停"; color="Soft"; }
         else if (online && book.Unavailable) { state="用量记录异常"; color="Warning"; }
@@ -218,7 +222,9 @@ public partial class MainWindow : Window
             state=cloud.Issue.Contains("预算")?"预算不足":cloud.Issue.Contains("余额")?"余额不足":
                cloud.Issue.Contains("API Key")?"请检查密钥":"云端翻译异常"; color="Warning";
         }
+        else if (!online && translator.Device=="error" && !local.Installed) { state="缺少模型，点击导入"; color="Warning"; }
         else if (!online && translator.Device=="error") { state="引擎异常，点击重试"; color="Warning"; }
+        else if (!online && local.Kind!=cloud.Offline) { state=$"{cloud.Offline} 缺失，暂用 {local.Kind}"; color="Warning"; }
         else if (!online && translator.Device=="loading") { state="正在加载本地模型"; color="Active"; }
         else if (current?.Waiting>0) { state="翻译中 · "+current.Waiting+" 条待译"; color="Active"; }
         else if (current?.Failed>0) { state=current.Failed+" 条未翻译，点击重试"; color="Warning"; }
@@ -227,7 +233,7 @@ public partial class MainWindow : Window
         else if (sampleMode) state="本地试译 · 免费";
         StatusText.Text=state; StatusDot.Fill=(Brush)Resources[color];
         string device=translator.Device switch { "gpu"=>"GPU 加速","cpu"=>"CPU 模式","loading"=>"模型加载中","error"=>"请检查模型文件",_=>"本机待命" };
-        DeviceInfo.Text=online?Pricing.Name(cloud.Engine)+" · 今日约 "+price:"HY-MT1.5 · "+device;
+        DeviceInfo.Text=online?Pricing.Name(cloud.Engine)+" · 今日约 "+price:local.Name+" · "+device;
         RetryLabel.Content=online?"重试未翻译的消息（按量计费）":"重新翻译当前页面";
         StateBox.Cursor=color=="Warning"?Cursors.Hand:Cursors.Arrow;
         StateBox.ToolTip=!EnabledNow?"已停止翻译，当前显示原文":online?
@@ -242,12 +248,22 @@ public partial class MainWindow : Window
         bool saved=dialog.ShowDialog()==true;
         openSettings=null;
         if (!saved || closed) return;
-        if (dialog.SwitchRequired)
+        ApplyEngine(dialog.SwitchRequired);
+    }
+    private void ApplyEngine(bool changed)
+    {
+        var selected=LocalWeights.Resolve(cloud.Offline);
+        if (changed || translator.Model!=selected || (!cloud.Online && translator.Device=="error"))
         {
-            if (cloud.Online && !sampleMode) translator.Stop();
+            if (translator.Model!=selected) translator.Select(selected);
+            else translator.Stop();
+            // A new route cancels queued jobs and purges the WebView's language
+            // cache and old bubble translations without reloading Telegram.
             main?.ResetEngine();
+            demo?.ResetEngine();
         }
         else if (cloud.Online) main?.RetryFailed();
+        SetButtons();
         Update();
     }
     private async void ToggleSample(object sender,RoutedEventArgs e) => await ShowTabAsync(!sampleMode);
@@ -294,10 +310,10 @@ public partial class MainWindow : Window
         MessageBox.Show(this,
             "登录与使用\n用手机 Telegram 的「设置 → 设备 → 连接桌面设备」扫描官方网页上的二维码。进入聊天、群组或频道，外语原文下方会自动显示简体中文。向上滚动可翻译历史消息。\n\n"+
             "翻译范围\n处理当前页面已加载的消息正文和文字说明。图片内文字、语音、视频、代码和隐藏剧透不参与翻译。机器翻译可能出错，重要内容请核对原文。\n\n"+
-            "引擎与费用\n默认在本机免费翻译。启用 DeepSeek 后，屏幕可见的待译消息正文会提交给其官方接口。费用按实际 Token 用量和人民币价目估算，每日预算按北京时间计算。可在「引擎与费用」里查询余额、调整预算或切回本机。\n\n"+
+            "引擎与费用\n点击顶部「引擎与费用」，选择 HY 或 Qwen 后点击「使用本机」。本机翻译免费，无需联网调用模型。启用 DeepSeek 后，屏幕可见的待译消息正文会提交给其官方接口。费用按实际 Token 用量和人民币价目估算，每日预算按北京时间计算。\n\n"+
             "隐私\n选择记住密钥时，通过当前 Windows 用户加密保存。网页登录状态保存在独立的 WebView2 目录。退出账号请在 Telegram 网页设置中注销，或在手机「设备」中终止会话。\n\n"+
-            "本地试译不向 Telegram 发送消息。连接失败时请检查系统代理。此窗口不继承 Telegram Desktop 的代理或登录状态。\n\n"+
-            "个人本地工具 · 非 Telegram 官方产品。翻译模型为 HY-MT1.5-1.8B，腾讯未参与、赞助或背书此程序。许可及使用限制见 runtime\\models\\License.txt。", "关于伴译",MessageBoxButton.OK,MessageBoxImage.Information);
+            "本地试译始终使用上次选择的本机模型，不调用 DeepSeek，也不向 Telegram 发送消息。此窗口不继承 Telegram Desktop 的代理或登录状态。\n\n"+
+            "个人本地工具 · 非 Telegram 官方产品。本机模型为 HY-MT1.5-1.8B 和 Qwen3-4B-Instruct-2507，腾讯未参与、赞助或背书此程序。HY 许可及使用限制见 runtime\\models\\License.txt。", "关于伴译",MessageBoxButton.OK,MessageBoxImage.Information);
     }
     private void KeyPressed(object sender,KeyEventArgs e)
     {

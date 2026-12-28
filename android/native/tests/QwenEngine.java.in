@@ -1,0 +1,66 @@
+package com.banyi.reader;
+
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+
+// Standalone JNI smoke test fixture. It must not be compiled into the app.
+public class QwenEngine {
+    static { System.loadLibrary("banyi"); }
+    static native long openModel(String modelPath, int threads);
+    static native String translate(long handle, String text, int variant);
+    static native void cancel(long handle);
+    static native void closeModel(long handle);
+
+    private static void check(boolean ok, String label) {
+        if (!ok) throw new AssertionError(label);
+    }
+
+    private static String sample(long id, int variant, String original) {
+        String result = translate(id, original, variant);
+        System.out.println(original + " -> " + result);
+        check(result.codePoints().anyMatch(cp -> cp >= 0x4e00 && cp <= 0x9fff), "Chinese");
+        check(!result.contains("<think>") && !result.contains("\uFFFD"), "UTF-8");
+        return result;
+    }
+
+    public static void main(String[] args) throws Exception {
+        check(openModel("missing-file.gguf", 1) == 0, "missing file");
+        check(openModel("../llama.cpp-b13718/models/ggml-vocab-qwen2.gguf", 1) == 0, "wrong GGUF");
+        check(translate(-1, "hello", 0).isEmpty(), "invalid handle");
+        cancel(0);
+        closeModel(0);
+        if (args.length == 0) {
+            System.out.println("PASS missing model / invalid handle");
+            return;
+        }
+        int variant = args.length >= 2 ? Integer.parseInt(args[1]) : 0;
+        long id = openModel(args[0], 4);
+        check(id != 0, "open");
+        try {
+            check(translate(id, "", variant).isEmpty(), "empty input");
+            check(translate(id, "Hello", -1).isEmpty(), "invalid variant");
+            String first = sample(id, variant, "The meeting starts at 12:45 UTC. 🚀");
+            // Both the original time notation and a localized Chinese time are correct.
+            check((first.contains("12:45") || first.contains("12点45分") ||
+                  first.contains("12时45分") || first.contains("12：45")) &&
+                  first.contains("🚀") && first.contains("UTC"), "time, zone and emoji");
+            String second = sample(id, variant, "Thank you!");
+            check(!second.contains("12") && !second.contains("🚀") && !second.contains("UTC"), "message isolation");
+            FutureTask<String> job = new FutureTask<>(
+                () -> translate(id, "The package arrives on Monday. ".repeat(70), variant));
+            new Thread(job).start();
+            for (int i = 0; i < 50 && !job.isDone(); ++i) {
+                Thread.sleep(20);
+                cancel(id);
+            }
+            check(job.get(10, TimeUnit.SECONDS).isEmpty(), "cancel");
+            sample(id, variant, "Good morning!");
+        } finally {
+            closeModel(id);
+        }
+        cancel(id);
+        closeModel(id);
+        check(translate(id, "hello", variant).isEmpty(), "closed handle");
+        System.out.println("PASS local translation / cancellation / isolation / close");
+    }
+}

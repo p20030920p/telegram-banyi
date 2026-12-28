@@ -24,7 +24,14 @@ internal sealed class LocalTranslator : IDisposable
     public event Action? Changed;
     public static string Root => AppContext.BaseDirectory;
     public static string Worker => Path.Combine(Root,"runtime","engine","Banyi.Worker.exe");
-    public static string Model => Path.Combine(Root,"runtime","models","HY-MT1.5-1.8B-Q6_K.gguf");
+    public LocalWeights Model { get; private set; }=LocalWeights.HY;
+    public void Select(LocalWeights model)
+    {
+        if (Model==model) return;
+        Stop();
+        Model=model;
+        Changed?.Invoke();
+    }
 
     public LocalTranslator()
     {
@@ -77,6 +84,7 @@ internal sealed class LocalTranslator : IDisposable
     public async Task<string> TranslateAsync(string text, CancellationToken token)
     {
         if (string.IsNullOrWhiteSpace(text) || text.Length>65536) throw new ArgumentException();
+        int started=epoch;
         StringBuilder result = new();
         foreach (var (chunk, separator) in Split(text))
         {
@@ -84,9 +92,11 @@ internal sealed class LocalTranslator : IDisposable
             await capacity.WaitAsync(token);
             try
             {
+                if (started!=epoch) throw new OperationCanceledException();
                 used=DateTime.UtcNow;
                 await EnsureReadyAsync().WaitAsync(token);
                 token.ThrowIfCancellationRequested();
+                if (started!=epoch) throw new OperationCanceledException();
                 var proc=process ?? throw new IOException();
                 uint id=++next;
                 if (id==0) id=++next;
@@ -184,17 +194,19 @@ internal sealed class LocalTranslator : IDisposable
         {
             if (currentEpoch!=epoch) throw new OperationCanceledException();
             SetState("loading");
-            if (!File.Exists(Worker) || !File.Exists(Model) || new FileInfo(Model).Length!=1474785216L)
+            if (!File.Exists(Worker) || !Model.Installed)
                 throw new FileNotFoundException();
             for (int attempt=0;attempt<2;attempt++)
             {
                 if (currentEpoch!=epoch) throw new OperationCanceledException();
-                var info=new ProcessStartInfo(Worker,attempt==0?"":"--cpu") {
+                var info=new ProcessStartInfo(Worker) {
                     WorkingDirectory=Path.GetDirectoryName(Worker)!,
                     UseShellExecute=false, CreateNoWindow=true,
                     RedirectStandardInput=true, RedirectStandardOutput=true, RedirectStandardError=true,
                     StandardInputEncoding=new UTF8Encoding(false)
                 };
+                if (Model.Kind==LocalModel.Qwen) info.ArgumentList.Add("--qwen");
+                if (attempt==1) info.ArgumentList.Add("--cpu");
                 info.Environment.Remove("GGML_BACKEND_PATH");
                 try
                 {

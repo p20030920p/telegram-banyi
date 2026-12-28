@@ -17,6 +17,15 @@ artifacts/
 *.msix
 *.cab
 *.gguf
+*.so
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.dpapi
+*.aab
+local.properties
+.gradle/
 packaging/online/package.gz
 *.wixpdb
 *.zip

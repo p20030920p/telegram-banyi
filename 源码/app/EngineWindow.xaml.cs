@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace Banyi;
 
@@ -11,9 +13,11 @@ internal partial class EngineWindow : Window
     private readonly DeepSeekService engine;
     private readonly CancellationTokenSource cancel=new();
     private bool ready, forget, busy, dismissed;
-    private bool editing;
+    private bool editing,importing;
     internal bool SwitchRequired {get;private set;}
     private Provider Model=>Pro.IsChecked==true?Provider.Pro:Flash.IsChecked==true?Provider.Flash:Provider.Local;
+    private LocalWeights SelectedLocal=>Qwen.IsChecked==true?LocalWeights.Qwen:LocalWeights.HY;
+    private RadioButton PreferredLocal=>LocalWeights.Resolve(engine.Offline)==LocalWeights.Qwen?Qwen:Local;
     private Tone Mode=>StyleChoice.SelectedIndex==1?Tone.Precise:Tone.Natural;
 
     public EngineWindow(MainWindow main,DeepSeekService service)
@@ -30,7 +34,7 @@ internal partial class EngineWindow : Window
         {
             case Provider.Flash: Flash.IsChecked=true;break;
             case Provider.Pro: Pro.IsChecked=true;break;
-            default: Local.IsChecked=true;break;
+            default: PreferredLocal.IsChecked=true;break;
         }
         Consent.IsChecked=engine.Online;
         Remember.IsChecked=!engine.HasKey || engine.Remembered;
@@ -38,6 +42,12 @@ internal partial class EngineWindow : Window
         StyleChoice.SelectedIndex=engine.Tone==Tone.Precise?1:0;
         Trial.ToolTip="按所选模型付费翻译这一句\n"+DeepSeekService.TrialSource;
         engine.Changed+=RefreshBill;
+        Closing+=(_,e)=>{
+            if (!importing) return;
+            e.Cancel=true;
+            cancel.Cancel();
+            ActionStatus.Text="正在取消导入…";
+        };
         Closed+=(_,_)=>{
             dismissed=true; ready=false; cancel.Cancel(); cancel.Dispose();
             engine.Changed-=RefreshBill; Secret.Clear();
@@ -58,11 +68,27 @@ internal partial class EngineWindow : Window
         More.Visibility=Consent.Visibility=Trial.Visibility=online?Visibility.Visible:Visibility.Collapsed;
         Credentials.Visibility=online||engine.HasKey||forget||Secret.Password.Length>0?Visibility.Visible:Visibility.Collapsed;
         LocalInfo.Visibility=online?Visibility.Collapsed:Visibility.Visible;
-        ApplyButton.Content=online?(engine.Online && engine.Engine==Model?"保存设置":"保存并启用 DeepSeek"):"使用本机翻译";
         ActionStatus.Text="";
+        bool hy=LocalWeights.HY.Installed,qwen=LocalWeights.Qwen.Installed;
+        HyHint.Text="本机离线 · 免费"+(hy?"":" · 待导入");
+        QwenHint.Text="本机离线 · 免费"+(qwen?"":" · 待导入");
+        var local=SelectedLocal;
+        bool installed=local==LocalWeights.Qwen?qwen:hy;
+        LocalStatus.Text=local.Name+(installed?"  ·  已安装":"  ·  缺少完整文件");
+        LocalStatus.Foreground=(Brush)Resources[installed?"Ink":"Warning"];
+        LocalDetails.Text=installed?
+            $"仅在这台电脑上运行，无需 API Key。模型约 {local.Bytes/1e9:0.00} GB，首次翻译时加载。":
+            $"请选择 {local.FileName}（约 {local.Bytes/1e9:0.00} GB），导入时会校验 SHA-256。也可将文件放入安装目录下的 runtime\\models。";
+        LocalInfo.ToolTip=local.Location;
+        ImportModel.Visibility=!installed?Visibility.Visible:Visibility.Collapsed;
+        GetModel.Visibility=!installed && local==LocalWeights.Qwen?Visibility.Visible:Visibility.Collapsed;
+        ApplyButton.Content=online?(engine.Online && engine.Engine==Model?"保存设置":"保存并启用 DeepSeek"):
+            !hy && !qwen && engine.Online?"停用 DeepSeek":$"使用本机 {local.Kind}";
+        if (!online && local.Kind!=engine.Offline && !LocalWeights.For(engine.Offline).Installed && installed)
+            ActionStatus.Text=$"未找到 {engine.Offline}，可直接使用本机 {local.Kind}。";
         RefreshKey();
         RefreshBill();
-        var h=online?700:(Credentials.Visibility==Visibility.Visible?675:550);
+        var h=online?774:(Credentials.Visibility==Visibility.Visible?750:620)+(installed?0:45);
         Height=Math.Min(MaxHeight,h);
         if(IsLoaded && Owner!=null && WindowStartupLocation!=WindowStartupLocation.Manual)
             Top=Math.Max(SystemParameters.WorkArea.Top,Math.Min(Owner.Top+(Owner.ActualHeight-Height)/2,SystemParameters.WorkArea.Bottom-Height));
@@ -82,7 +108,9 @@ internal partial class EngineWindow : Window
     }
     private void RemoveKey(object sender,RoutedEventArgs e)
     {
-        forget=true; Secret.Clear(); Local.IsChecked=true; Consent.IsChecked=false;
+        forget=true; Secret.Clear();
+        if (Model!=Provider.Local) PreferredLocal.IsChecked=true;
+        Consent.IsChecked=false;
         RefreshChoice();
     }
     private void SecretChanged(object sender,RoutedEventArgs e)
@@ -134,9 +162,46 @@ internal partial class EngineWindow : Window
     {
         busy=value;
         Check.IsEnabled=Trial.IsEnabled=ApplyButton.IsEnabled=Budget.IsEnabled=
+            ImportModel.IsEnabled=GetModel.IsEnabled=Qwen.IsEnabled=
             Local.IsEnabled=Flash.IsEnabled=Pro.IsEnabled=StyleChoice.IsEnabled=!value;
         Secret.IsEnabled=!value;
         ClearKey.IsEnabled=!value && (engine.HasKey && !forget || Secret.Password.Length>0);
+    }
+
+    private void DownloadClicked(object sender,RoutedEventArgs e)=>
+        Link("https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf");
+    private async void ImportClicked(object sender,RoutedEventArgs e)
+    {
+        if (busy || Model!=Provider.Local) return;
+        var local=SelectedLocal;
+        if (local.Installed) { RefreshChoice(); return; }
+        var picker=new OpenFileDialog {Title="导入 "+local.Name,Filter="GGUF 模型|*.gguf",CheckFileExists=true};
+        if (picker.ShowDialog(this)!=true || dismissed) return;
+        importing=true;
+        SetBusy(true);
+        ActionStatus.Text="正在准备导入…";
+        var progress=new Progress<int>(n=>{
+            if (importing && !cancel.IsCancellationRequested)
+                ActionStatus.Text=$"正在复制并校验 {local.Kind}  ·  {n}%";
+        });
+        try
+        {
+            await local.ImportAsync(picker.FileName,progress,cancel.Token);
+            RefreshChoice();
+            ActionStatus.Text=$"校验通过，点击「使用本机 {local.Kind}」切换。";
+        }
+        catch (OperationCanceledException) {}
+        catch (TranslationIssue ex) { ActionStatus.Text=ex.Message; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ActionStatus.Text="无法导入。请检查文件、磁盘空间和模型目录的写入权限。";
+        }
+        finally
+        {
+            importing=false;
+            if (cancel.IsCancellationRequested) Close();
+            else SetBusy(false);
+        }
     }
 
     private async Task RunAsync(bool trial)
@@ -183,7 +248,11 @@ internal partial class EngineWindow : Window
             decimal budget=Model==Provider.Local?engine.Limit:ReadBudget();
             if (Model!=Provider.Local && forget && Secret.Password.Length==0)
                 throw new TranslationIssue("请填写 API Key。");
-            SwitchRequired=engine.Save(Model,Mode,budget,Secret.Password,Remember.IsChecked==true,forget);
+            if (Model==Provider.Local && !SelectedLocal.Installed &&
+                (!(engine.Online || forget) || LocalWeights.HY.Installed || LocalWeights.Qwen.Installed))
+                throw new TranslationIssue($"请先导入 {SelectedLocal.Kind} 模型或选择已安装的本机模型。");
+            SwitchRequired=engine.Save(Model,Mode,budget,Secret.Password,Remember.IsChecked==true,forget,
+                Model==Provider.Local?SelectedLocal.Kind:null);
             DialogResult=true;
         }
         catch(TranslationIssue ex) { ActionStatus.Text=ex.Message; }

@@ -127,7 +127,7 @@
             <Border.Effect><DropShadowEffect ShadowDepth="2" BlurRadius="14" Color="#1F3444" Opacity="0.18"/></Border.Effect>
             <StackPanel>
               <TextBlock FontWeight="Bold" FontSize="15" Text="翻译设置" Margin="7,2,7,8" Foreground="{DynamicResource Ink}"/>
-              <Button Content="引擎与费用  ·  DeepSeek" HorizontalContentAlignment="Left" Click="OpenEngine" Padding="7,0" Foreground="{DynamicResource Active}"/>
+              <Button Content="引擎与费用  ·  HY / Qwen / DeepSeek" HorizontalContentAlignment="Left" Click="OpenEngine" Padding="7,0" Foreground="{DynamicResource Active}"/>
               <CheckBox x:Name="Large" Style="{StaticResource switch}" Click="ChangePreferences" Margin="2,0" Content="放大中文译文"/>
               <Button x:Name="RetryLabel" Content="重新翻译当前页面" HorizontalContentAlignment="Left" Click="RetryAll" Padding="7,0"/>
               <Button x:Name="ChangeVersion" Content="切换到 Telegram Web A" HorizontalContentAlignment="Left" Click="SwitchVersion" Padding="7,0"/>
